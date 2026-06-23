@@ -1,0 +1,63 @@
+# Build results
+bin/
+obj/
+*.user
+*.suo
+*.sln.docstates
+
+# Visual Studio / Visual Studio Code
+.vs/
+.vscode/
+*.code-workspace
+*.VC.db
+*.VC.VC.opendb
+
+# Rider
+.idea/
+*.sln.iml
+*.sw?
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+
+# Entity Framework
+Migrations/
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# User-specific files
+appsettings.Development.json
+appsettings.local.json
+.env
+.env.local
+
+# Temporary files
+*.tmp
+*.temp
+*~
+
+# Output directory
+publish/
+dist/
+
+# Application Insights
+ApplicationInsights.config
+
+# Testing
+TestResults/
+.coverage
+
+# Build outputs
+*.dll
+*.exe
+*.pdb
+
+CLAUDE.md
