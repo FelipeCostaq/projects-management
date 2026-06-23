@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using gerenciador_projetos.Models;
 
 namespace gerenciador_projetos.Data;
 
@@ -10,6 +11,8 @@ public class ApplicationDbContext : IdentityDbContext<IdentityUser>
         : base(options)
     {
     }
+
+    public DbSet<Projeto> Projetos { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
