@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using gerenciador_projetos.Data;
+using gerenciador_projetos.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -82,6 +83,9 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
+
+// Services
+builder.Services.AddScoped<IProjetoService, ProjetoService>();
 
 var app = builder.Build();
 
