@@ -60,4 +60,9 @@ TestResults/
 *.exe
 *.pdb
 
+# SQLite
+*.db
+*.db-shm
+*.db-wal
+
 CLAUDE.md
