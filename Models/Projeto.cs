@@ -37,4 +37,9 @@ public class Projeto
     public string? CriadoPor { get; set; }
     public DateTime AtualizadoEm { get; set; } = DateTime.UtcNow;
     public string? AtualizadoPor { get; set; }
+
+    // Soft Delete
+    public bool IsDeleted { get; set; } = false;
+    public DateTime? DeletadoEm { get; set; }
+    public string? DeletadoPor { get; set; }
 }
