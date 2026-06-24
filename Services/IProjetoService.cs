@@ -9,5 +9,5 @@ public interface IProjetoService
     Task<ProjetoDto?> GetByIdAsync(int id);
     Task<ProjetoDto> CreateAsync(CreateProjetoRequest request, string? userName);
     Task<ProjetoDto> UpdateAsync(int id, UpdateProjetoRequest request, string? userName);
-    Task DeleteAsync(int id);
+    Task DeleteAsync(int id, string? userName = null);
 }
