@@ -8,15 +8,18 @@ namespace gerenciador_projetos.Services;
 public class ProjetoService : IProjetoService
 {
     private readonly ApplicationDbContext _context;
+    private readonly IAuditService _auditService;
 
-    public ProjetoService(ApplicationDbContext context)
+    public ProjetoService(ApplicationDbContext context, IAuditService auditService)
     {
         _context = context;
+        _auditService = auditService;
     }
 
     public async Task<IEnumerable<ProjetoDto>> GetAllAsync()
     {
         var projetos = await _context.Projetos
+            .Where(p => !p.IsDeleted)
             .OrderByDescending(p => p.Data)
             .Select(p => MapToDto(p))
             .ToListAsync();
@@ -28,7 +31,7 @@ public class ProjetoService : IProjetoService
     {
         var projeto = await _context.Projetos.FindAsync(id);
 
-        if (projeto == null)
+        if (projeto == null || projeto.IsDeleted)
             return null;
 
         return MapToDto(projeto);
@@ -63,7 +66,10 @@ public class ProjetoService : IProjetoService
         _context.Projetos.Add(projeto);
         await _context.SaveChangesAsync();
 
-        return MapToDto(projeto);
+        var projetoDto = MapToDto(projeto);
+        await _auditService.RecordCreationAsync(projeto.Id, projetoDto, userName);
+
+        return projetoDto;
     }
 
     public async Task<ProjetoDto> UpdateAsync(int id, UpdateProjetoRequest request, string? userName)
@@ -72,6 +78,35 @@ public class ProjetoService : IProjetoService
 
         if (projeto == null)
             throw new KeyNotFoundException($"Projeto com ID {id} não encontrado");
+
+        var dadosAntigos = MapToDto(projeto);
+
+        var dadosNovos = new ProjetoDto
+        {
+            Id = projeto.Id,
+            Data = request.Data,
+            Cliente = request.Cliente,
+            Objeto = request.Objeto,
+            Codigo = request.Codigo,
+            LinkProjeto = request.LinkProjeto,
+            Valor = request.Valor,
+            Prazo = request.Prazo,
+            Potencial = request.Potencial,
+            Aderente = request.Aderente,
+            Cidade = request.Cidade,
+            UF = request.UF,
+            Fonte = request.Fonte,
+            Ganhamos = request.Ganhamos,
+            PrazoDocumentacao = request.PrazoDocumentacao,
+            PrazoContestacao = request.PrazoContestacao,
+            PrazoResposta = request.PrazoResposta,
+            DataAssinatura = request.DataAssinatura,
+            Observacoes = request.Observacoes,
+            CriadoEm = projeto.CriadoEm,
+            CriadoPor = projeto.CriadoPor,
+            AtualizadoEm = projeto.AtualizadoEm,
+            AtualizadoPor = projeto.AtualizadoPor
+        };
 
         projeto.Data = request.Data;
         projeto.Cliente = request.Cliente;
@@ -97,18 +132,28 @@ public class ProjetoService : IProjetoService
         _context.Projetos.Update(projeto);
         await _context.SaveChangesAsync();
 
+        await _auditService.RecordUpdateAsync(id, dadosAntigos, dadosNovos, userName);
+
         return MapToDto(projeto);
     }
 
-    public async Task DeleteAsync(int id)
+    public async Task DeleteAsync(int id, string? userName = null)
     {
         var projeto = await _context.Projetos.FindAsync(id);
 
         if (projeto == null)
             throw new KeyNotFoundException($"Projeto com ID {id} não encontrado");
 
-        _context.Projetos.Remove(projeto);
+        var projetoDto = MapToDto(projeto);
+
+        projeto.IsDeleted = true;
+        projeto.DeletadoEm = DateTime.UtcNow;
+        projeto.DeletadoPor = userName;
+
+        _context.Projetos.Update(projeto);
         await _context.SaveChangesAsync();
+
+        await _auditService.RecordDeletionAsync(id, projetoDto, userName);
     }
 
     private static ProjetoDto MapToDto(Projeto projeto)
