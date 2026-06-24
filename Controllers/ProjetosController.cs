@@ -64,7 +64,7 @@ public class ProjetosController : ControllerBase
     {
         try
         {
-            await _projetoService.DeleteAsync(id);
+            await _projetoService.DeleteAsync(id, User.Identity?.Name);
             return Ok(new { message = "Projeto deletado com sucesso" });
         }
         catch (KeyNotFoundException)
