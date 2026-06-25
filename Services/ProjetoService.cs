@@ -41,23 +41,23 @@ public class ProjetoService : IProjetoService
     {
         var projeto = new Projeto
         {
-            Data = request.Data,
+            Data = TruncateToMinutes(request.Data),
             Cliente = request.Cliente,
             Objeto = request.Objeto,
             Codigo = request.Codigo,
             LinkProjeto = request.LinkProjeto,
             Valor = request.Valor,
-            Prazo = request.Prazo,
+            Prazo = TruncateToMinutes(request.Prazo),
             Potencial = request.Potencial,
             Aderente = request.Aderente,
             Cidade = request.Cidade,
             UF = request.UF,
             Fonte = request.Fonte,
             Ganhamos = request.Ganhamos,
-            PrazoDocumentacao = request.PrazoDocumentacao,
-            PrazoContestacao = request.PrazoContestacao,
-            PrazoResposta = request.PrazoResposta,
-            DataAssinatura = request.DataAssinatura,
+            PrazoDocumentacao = TruncateToMinutes(request.PrazoDocumentacao),
+            PrazoContestacao = TruncateToMinutes(request.PrazoContestacao),
+            PrazoResposta = TruncateToMinutes(request.PrazoResposta),
+            DataAssinatura = TruncateToMinutes(request.DataAssinatura),
             Observacoes = request.Observacoes,
             CriadoEm = DateTime.UtcNow,
             CriadoPor = userName
@@ -81,53 +81,28 @@ public class ProjetoService : IProjetoService
 
         var dadosAntigos = MapToDto(projeto);
 
-        var dadosNovos = new ProjetoDto
-        {
-            Id = projeto.Id,
-            Data = request.Data,
-            Cliente = request.Cliente,
-            Objeto = request.Objeto,
-            Codigo = request.Codigo,
-            LinkProjeto = request.LinkProjeto,
-            Valor = request.Valor,
-            Prazo = request.Prazo,
-            Potencial = request.Potencial,
-            Aderente = request.Aderente,
-            Cidade = request.Cidade,
-            UF = request.UF,
-            Fonte = request.Fonte,
-            Ganhamos = request.Ganhamos,
-            PrazoDocumentacao = request.PrazoDocumentacao,
-            PrazoContestacao = request.PrazoContestacao,
-            PrazoResposta = request.PrazoResposta,
-            DataAssinatura = request.DataAssinatura,
-            Observacoes = request.Observacoes,
-            CriadoEm = projeto.CriadoEm,
-            CriadoPor = projeto.CriadoPor,
-            AtualizadoEm = projeto.AtualizadoEm,
-            AtualizadoPor = projeto.AtualizadoPor
-        };
-
-        projeto.Data = request.Data;
+        projeto.Data = TruncateToMinutes(request.Data);
         projeto.Cliente = request.Cliente;
         projeto.Objeto = request.Objeto;
         projeto.Codigo = request.Codigo;
         projeto.LinkProjeto = request.LinkProjeto;
         projeto.Valor = request.Valor;
-        projeto.Prazo = request.Prazo;
+        projeto.Prazo = TruncateToMinutes(request.Prazo);
         projeto.Potencial = request.Potencial;
         projeto.Aderente = request.Aderente;
         projeto.Cidade = request.Cidade;
         projeto.UF = request.UF;
         projeto.Fonte = request.Fonte;
         projeto.Ganhamos = request.Ganhamos;
-        projeto.PrazoDocumentacao = request.PrazoDocumentacao;
-        projeto.PrazoContestacao = request.PrazoContestacao;
-        projeto.PrazoResposta = request.PrazoResposta;
-        projeto.DataAssinatura = request.DataAssinatura;
+        projeto.PrazoDocumentacao = TruncateToMinutes(request.PrazoDocumentacao);
+        projeto.PrazoContestacao = TruncateToMinutes(request.PrazoContestacao);
+        projeto.PrazoResposta = TruncateToMinutes(request.PrazoResposta);
+        projeto.DataAssinatura = TruncateToMinutes(request.DataAssinatura);
         projeto.Observacoes = request.Observacoes;
         projeto.AtualizadoEm = DateTime.UtcNow;
         projeto.AtualizadoPor = userName;
+
+        var dadosNovos = MapToDto(projeto);
 
         _context.Projetos.Update(projeto);
         await _context.SaveChangesAsync();
@@ -185,4 +160,6 @@ public class ProjetoService : IProjetoService
             AtualizadoPor = projeto.AtualizadoPor
         };
     }
+
+    private static DateTime TruncateToMinutes(DateTime dt) => new DateTime(dt.Year, dt.Month, dt.Day, dt.Hour, dt.Minute, 0, dt.Kind);
 }
