@@ -36,7 +36,7 @@ public class ProjetosController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Editor")]
+    [Authorize(Roles = "Admin,Editor")]
     public async Task<ActionResult<ProjetoDto>> Create([FromBody] CreateProjetoRequest request)
     {
         var projeto = await _projetoService.CreateAsync(request, User.Identity?.Name);
@@ -44,7 +44,7 @@ public class ProjetosController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    [Authorize(Roles = "Editor")]
+    [Authorize(Roles = "Admin,Editor")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateProjetoRequest request)
     {
         try
@@ -59,7 +59,7 @@ public class ProjetosController : ControllerBase
     }
 
     [HttpDelete("{id}")]
-    [Authorize(Roles = "Editor")]
+    [Authorize(Roles = "Admin,Editor")]
     public async Task<IActionResult> Delete(int id)
     {
         try
