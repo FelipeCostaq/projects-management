@@ -6,7 +6,7 @@ namespace gerenciador_projetos.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Editor")]
+[Authorize(Roles = "Admin,Editor")]
 public class AuditController : ControllerBase
 {
     private readonly IAuditService _auditService;
