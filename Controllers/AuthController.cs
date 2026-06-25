@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using gerenciador_projetos.DTOs;
 
 namespace gerenciador_projetos.Controllers;
 
@@ -8,10 +10,12 @@ namespace gerenciador_projetos.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly SignInManager<IdentityUser> _signInManager;
+    private readonly UserManager<IdentityUser> _userManager;
 
-    public AuthController(SignInManager<IdentityUser> signInManager)
+    public AuthController(SignInManager<IdentityUser> signInManager, UserManager<IdentityUser> userManager)
     {
         _signInManager = signInManager;
+        _userManager = userManager;
     }
 
     [HttpPost("login")]
@@ -23,15 +27,14 @@ public class AuthController : ControllerBase
         var result = await _signInManager.PasswordSignInAsync(request.Email, request.Password, false, false);
 
         if (!result.Succeeded)
-            return Unauthorized(new { message = "Invalid credentials" });
+            return Unauthorized(new { message = "Credenciais inválidas" });
 
-        var userManager = HttpContext.RequestServices.GetRequiredService<UserManager<IdentityUser>>();
-        var user = await userManager.FindByEmailAsync(request.Email);
-        var roles = await userManager.GetRolesAsync(user!);
+        var user = await _userManager.FindByEmailAsync(request.Email);
+        var roles = await _userManager.GetRolesAsync(user!);
 
         return Ok(new
         {
-            message = "Login successful",
+            message = "Login realizado com sucesso",
             userId = user!.Id,
             email = user.Email,
             roles = roles
@@ -42,7 +45,37 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Logout()
     {
         await _signInManager.SignOutAsync();
-        return Ok(new { message = "Logout successful" });
+        return Ok(new { message = "Logout realizado com sucesso" });
+    }
+
+    [HttpPost("change-password")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var userEmail = User.Identity?.Name;
+        if (string.IsNullOrEmpty(userEmail))
+        {
+            return Unauthorized(new { message = "Usuário não autenticado." });
+        }
+
+        var user = await _userManager.FindByEmailAsync(userEmail);
+        if (user == null)
+        {
+            return NotFound(new { message = "Usuário não encontrado." });
+        }
+
+        var result = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+
+        if (!result.Succeeded)
+        {
+            var errors = result.Errors.Select(e => e.Description);
+            return BadRequest(new { message = "Falha ao alterar a senha.", errors });
+        }
+
+        return Ok(new { message = "Senha alterada com sucesso!" });
     }
 }
 
