@@ -66,7 +66,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5176") // Vite dev server
+            .WithOrigins("http://localhost:5173") // Vite dev server
             .AllowAnyMethod()
             .AllowAnyHeader()
             .AllowCredentials();
@@ -87,6 +87,7 @@ builder.Services.AddControllers();
 // Services
 builder.Services.AddScoped<IAuditService, AuditService>();
 builder.Services.AddScoped<IProjetoService, ProjetoService>();
+builder.Services.AddScoped<IEmailService, SendGridEmailService>();
 
 var app = builder.Build();
 
