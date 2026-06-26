@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using gerenciador_projetos.DTOs;
+using gerenciador_projetos.Services;
 
 namespace gerenciador_projetos.Controllers;
 
@@ -14,15 +15,18 @@ public class UsersController : ControllerBase
     private readonly UserManager<IdentityUser> _userManager;
     private readonly RoleManager<IdentityRole> _roleManager;
     private readonly ILogger<UsersController> _logger;
+    private readonly IEmailService _emailService;
 
     public UsersController(
         UserManager<IdentityUser> userManager,
         RoleManager<IdentityRole> roleManager,
-        ILogger<UsersController> logger)
+        ILogger<UsersController> logger,
+        IEmailService emailService)
     {
         _userManager = userManager;
         _roleManager = roleManager;
         _logger = logger;
+        _emailService = emailService;
     }
 
     [HttpGet]
@@ -56,12 +60,13 @@ public class UsersController : ControllerBase
             return BadRequest(new { message = $"O papel '{request.Role}' não é válido. Escolha entre: Admin, Editor ou Visualizador." });
 
         var existingUser = await _userManager.FindByEmailAsync(request.Email);
-        
+
         if (existingUser != null)
             return BadRequest(new { message = "Um usuário com este e-mail já está cadastrado." });
 
+        var generatedPassword = GenerateRandomPassword();
         var user = new IdentityUser { UserName = request.Email, Email = request.Email };
-        var result = await _userManager.CreateAsync(user, request.Password);
+        var result = await _userManager.CreateAsync(user, generatedPassword);
 
         if (!result.Succeeded)
         {
@@ -77,18 +82,48 @@ public class UsersController : ControllerBase
             return BadRequest(new { message = "Falha ao atribuir permissões (role) ao usuário.", errors });
         }
 
-        _logger.LogInformation($"Usuário {request.Email} cadastrado com sucesso pelo administrador na role {request.Role}.");
+        var emailContent = $@"
+            <h2>Bem-vindo ao Gerenciador de Projetos!</h2>
+            <p>Sua conta foi criada com sucesso.</p>
+            <p><strong>E-mail:</strong> {request.Email}</p>
+            <p><strong>Senha temporária:</strong> {generatedPassword}</p>
+            <p>Recomendamos que você altere esta senha após o primeiro login.</p>
+        ";
+
+        await _emailService.SendEmailAsync(
+            request.Email,
+            "",
+            "Sua conta foi criada - Gerenciador de Projetos",
+            $"E-mail: {request.Email}\nSenha temporária: {generatedPassword}",
+            emailContent
+        );
+
+        _logger.LogInformation($"Usuário {request.Email} cadastrado com sucesso pelo administrador na role {request.Role}. Email enviado com a senha temporária.");
 
         return CreatedAtAction(
             nameof(GetAll),
             new { },
             new
             {
-                message = "Usuário criado com sucesso!",
+                message = "Usuário criado com sucesso! Verifique o e-mail para a senha temporária.",
                 userId = user.Id,
                 email = user.Email,
                 role = request.Role
             });
+    }
+
+    private static string GenerateRandomPassword(int length = 12)
+    {
+        const string validChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+        var random = new Random();
+        var password = new char[length];
+
+        for (int i = 0; i < length; i++)
+        {
+            password[i] = validChars[random.Next(validChars.Length)];
+        }
+
+        return new string(password);
     }
 
     [HttpDelete("{id}")]
