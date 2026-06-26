@@ -10,8 +10,4 @@ public class InviteUserRequest
 
     [Required(ErrorMessage = "A Role é obrigatória.")]
     public required string Role { get; set; } // "Admin", "Editor" ou "Visualizador"
-
-    [Required(ErrorMessage = "A senha é obrigatória.")]
-    [StringLength(100, MinimumLength = 6, ErrorMessage = "A senha deve ter pelo menos 6 caracteres.")]
-    public required string Password { get; set; }
 }
