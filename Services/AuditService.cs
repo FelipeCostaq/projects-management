@@ -96,11 +96,7 @@ public class AuditService : IAuditService
         {
             bool isDifferent = false;
 
-            if (campo == "Data" && oldValue is DateTime oldDate && newValue is DateTime newDate)
-            {
-                isDifferent = oldDate.Date != newDate.Date;
-            }
-            else if (oldValue == null && newValue == null)
+            if (oldValue == null && newValue == null)
             {
                 isDifferent = false;
             }
@@ -108,15 +104,9 @@ public class AuditService : IAuditService
             {
                 isDifferent = true;
             }
-
-            else if (oldValue is DateTime oldDt && newValue is DateTime newDt)
-            {
-               
-                isDifferent = oldDt.ToString("o") != newDt.ToString("o");
-            }
             else
             {
-                isDifferent = !oldValue.Equals(newValue);
+                isDifferent = !Equals(oldValue, newValue);
             }
 
             if (isDifferent)
