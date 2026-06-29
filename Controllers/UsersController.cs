@@ -83,7 +83,7 @@ public class UsersController : ControllerBase
         }
 
         var emailContent = $@"
-            <h2>Bem-vindo ao Gerenciador de Projetos!</h2>
+            <h2>Bem-vindo ao Gerenciador de Agendas!</h2>
             <p>Sua conta foi criada com sucesso.</p>
             <p><strong>E-mail:</strong> {request.Email}</p>
             <p><strong>Senha temporária:</strong> {generatedPassword}</p>
