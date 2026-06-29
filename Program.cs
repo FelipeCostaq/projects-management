@@ -92,6 +92,7 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 builder.Services.AddScoped<IAuditService, AuditService>();
 builder.Services.AddScoped<IProjetoService, ProjetoService>();
 builder.Services.AddScoped<IEmailService, SendGridEmailService>();
+builder.Services.AddHostedService<PrazoNotificationBackgroundService>();
 
 var app = builder.Build();
 
