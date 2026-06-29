@@ -14,6 +14,7 @@ public class ApplicationDbContext : IdentityDbContext<IdentityUser>
 
     public DbSet<Projeto> Projetos { get; set; }
     public DbSet<AuditLog> AuditLogs { get; set; }
+    public DbSet<NotificacaoPrazoLog> NotificacaoPrazoLogs { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
