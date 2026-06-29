@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using gerenciador_projetos.DTOs;
 using gerenciador_projetos.Data;
 using gerenciador_projetos.Models;
+using TimeZoneConverter;
 
 namespace gerenciador_projetos.Services;
 
@@ -41,7 +42,7 @@ public class ProjetoService : IProjetoService
     {
         var projeto = new Projeto
         {
-            Data = TruncateToMinutes(request.Data),
+            Data = TruncateToMinutes(GetBrasilDateTime()),
             Cliente = request.Cliente,
             Objeto = request.Objeto,
             Codigo = request.Codigo,
@@ -81,7 +82,6 @@ public class ProjetoService : IProjetoService
 
         var dadosAntigos = MapToDto(projeto);
 
-        projeto.Data = TruncateToMinutes(request.Data);
         projeto.Cliente = request.Cliente;
         projeto.Objeto = request.Objeto;
         projeto.Codigo = request.Codigo;
@@ -162,4 +162,10 @@ public class ProjetoService : IProjetoService
     }
 
     private static DateTime TruncateToMinutes(DateTime dt) => new DateTime(dt.Year, dt.Month, dt.Day, dt.Hour, dt.Minute, 0, dt.Kind);
+
+    private static DateTime GetBrasilDateTime()
+    {
+        var brasilZone = TZConvert.GetTimeZoneInfo("America/Sao_Paulo");
+        return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, brasilZone);
+    }
 }
