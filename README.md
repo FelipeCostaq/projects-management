@@ -1,4 +1,4 @@
-# Gerenciador de Projetos - API Backend
+# Gerenciador de Agendas - API Backend
 
 ## Descrição da Aplicação
 API RESTful desenvolvida em ASP.NET Core para gerenciamento de projetos, controle de prazos, controle de acesso baseado em funções, auditoria de alterações e envio de notificações automatizadas via e-mail.
