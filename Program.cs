@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using gerenciador_projetos.Data;
 using gerenciador_projetos.Services;
+using gerenciador_projetos;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -82,7 +83,10 @@ builder.Services.AddAuthentication(options =>
     .AddBearerToken(IdentityConstants.BearerScheme);
 
 builder.Services.AddAuthorization();
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.Converters.Add(new DateTimeUnspecifiedConverter());
+});
 
 // Services
 builder.Services.AddScoped<IAuditService, AuditService>();
