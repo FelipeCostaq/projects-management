@@ -62,7 +62,7 @@ public class UsersController : ControllerBase
         var existingUser = await _userManager.FindByEmailAsync(request.Email);
 
         if (existingUser != null)
-            return BadRequest(new { message = "Um usuário com este e-mail já está cadastrado." });
+            return BadRequest(new { message = "Um usuário com este e-mail já está cadastrado. Caso queira reenviar o convite, remova ele e convide novamente." });
 
         var generatedPassword = GenerateRandomPassword();
         var user = new IdentityUser { UserName = request.Email, Email = request.Email };
@@ -105,7 +105,7 @@ public class UsersController : ControllerBase
             new { },
             new
             {
-                message = "Usuário criado com sucesso! Verifique o e-mail para a senha temporária.",
+                message = "Usuário criado com sucesso! Foi enviado o e-mail com a senha temporária.",
                 userId = user.Id,
                 email = user.Email,
                 role = request.Role
@@ -114,16 +114,28 @@ public class UsersController : ControllerBase
 
     private static string GenerateRandomPassword(int length = 12)
     {
-        const string validChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
-        var random = new Random();
+        const string uppers = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const string lowers = "abcdefghijklmnopqrstuvwxyz";
+        const string digits = "0123456789";
+        const string nonAlphas = "!@#$%^&*";
+        const string allChars = uppers + lowers + digits + nonAlphas;
+
+        var random = Random.Shared;
         var password = new char[length];
 
-        for (int i = 0; i < length; i++)
+        // Garante pelo menos um caractere de cada regra padrão do Identity
+        password[0] = uppers[random.Next(uppers.Length)];
+        password[1] = lowers[random.Next(lowers.Length)];
+        password[2] = digits[random.Next(digits.Length)];
+        password[3] = nonAlphas[random.Next(nonAlphas.Length)];
+
+        for (int i = 4; i < length; i++)
         {
-            password[i] = validChars[random.Next(validChars.Length)];
+            password[i] = allChars[random.Next(allChars.Length)];
         }
 
-        return new string(password);
+        // Embaralha os caracteres para evitar um padrão fixo nos primeiros caracteres
+        return new string(password.OrderBy(_ => random.Next()).ToArray());
     }
 
     [HttpDelete("{id}")]
