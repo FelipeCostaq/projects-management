@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using gerenciador_projetos.Data;
 using gerenciador_projetos.DTOs;
 using gerenciador_projetos.Models;
+using TimeZoneConverter;
 
 namespace gerenciador_projetos.Services;
 
@@ -55,7 +56,7 @@ public class AuditService : IAuditService
             ProjetoId = projetoId,
             Acao = "Criação",
             Usuario = usuario,
-            DataHora = DateTime.UtcNow,
+            DataHora = TruncateToMinutes(GetBrasilDateTime()),
             DadosNovos = JsonSerializer.Serialize(dadosNovos),
             CamposAlterados = JsonSerializer.Serialize(dadosNovos.Keys.ToList())
         };
@@ -125,7 +126,7 @@ public class AuditService : IAuditService
             ProjetoId = projetoId,
             Acao = "Edição",
             Usuario = usuario,
-            DataHora = DateTime.UtcNow,
+            DataHora = TruncateToMinutes(GetBrasilDateTime()),
             DadosAntigos = JsonSerializer.Serialize(oldData),
             DadosNovos = JsonSerializer.Serialize(newData),
             CamposAlterados = JsonSerializer.Serialize(camposAlterados)
@@ -164,7 +165,7 @@ public class AuditService : IAuditService
             ProjetoId = projetoId,
             Acao = "Deleção",
             Usuario = usuario,
-            DataHora = DateTime.UtcNow,
+            DataHora = TruncateToMinutes(GetBrasilDateTime()),
             DadosAntigos = JsonSerializer.Serialize(dadosAntigos)
         };
 
@@ -218,5 +219,15 @@ public class AuditService : IAuditService
             DadosNovos = dadosNovos,
             CamposAlterados = camposAlterados
         };
+    }
+
+    private static DateTime TruncateToMinutes(DateTime dt) => new DateTime(dt.Year, dt.Month, dt.Day, dt.Hour, dt.Minute, 0, dt.Kind);
+
+    private static DateTime GetBrasilDateTime()
+    {
+        var brasilZone = TZConvert.GetTimeZoneInfo("America/Sao_Paulo");
+        var brasilTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, brasilZone);
+
+        return DateTime.SpecifyKind(brasilTime, DateTimeKind.Unspecified);
     }
 }
