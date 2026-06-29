@@ -2,7 +2,6 @@ namespace gerenciador_projetos.DTOs;
 
 public class UpdateProjetoRequest
 {
-    public DateTime Data { get; set; }
     public required string Cliente { get; set; }
     public required string Objeto { get; set; }
     public required string Codigo { get; set; }
