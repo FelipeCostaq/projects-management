@@ -32,10 +32,8 @@ public class PrazoNotificationBackgroundService : BackgroundService
     {
         _logger.LogInformation("[PrazoNotification] Serviço de notificação de prazos iniciado.");
 
-        // Executa uma verificação inicial na inicialização
         await CheckAndSendNotificationsAsync(stoppingToken);
 
-        // Timer periódico rodando a cada 1 minuto
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1));
 
         while (!stoppingToken.IsCancellationRequested && await timer.WaitForNextTickAsync(stoppingToken))
@@ -94,16 +92,14 @@ public class PrazoNotificationBackgroundService : BackgroundService
         IEnumerable<dynamic> usuarios,
         CancellationToken stoppingToken)
     {
-        // Se o prazo não foi preenchido / padrão DateTime.MinValue, ignora
+
         if (dataPrazo == DateTime.MinValue)
             return;
 
-        // Janela de alarme: 1 hora antes do prazo até o momento exato do prazo
         var inicioJanela = dataPrazo.AddHours(-1);
 
         if (agoraBrasil >= inicioJanela && agoraBrasil < dataPrazo)
         {
-            // Verifica se já notificados para esta mesma data de prazo
             var jaNotificado = await dbContext.NotificacaoPrazoLogs
                 .AnyAsync(n => n.ProjetoId == projeto.Id 
                             && n.TipoPrazo == tipoPrazo 
@@ -126,7 +122,6 @@ public class PrazoNotificationBackgroundService : BackgroundService
                 await emailService.SendEmailAsync(email, nome, subject, plainText, htmlBody);
             }
 
-            // Registra o log no banco para não re-enviar
             var log = new NotificacaoPrazoLog
             {
                 ProjetoId = projeto.Id,
