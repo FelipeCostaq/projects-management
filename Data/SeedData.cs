@@ -8,7 +8,10 @@ public static class SeedData
 {
     public static async Task InitializeAsync(IServiceProvider serviceProvider)
     {
-        DotNetEnv.Env.Load();
+        if (File.Exists(".env"))
+        {
+            DotNetEnv.Env.Load();
+        }
 
         var password = Environment.GetEnvironmentVariable("ADMIN_USER_PASSWORD")?.Trim();
 
