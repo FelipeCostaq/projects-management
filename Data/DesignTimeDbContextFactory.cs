@@ -10,7 +10,7 @@ public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<Applicatio
     {
         var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
         optionsBuilder
-            .UseSqlite("Data Source=GerenciadorProjetos.db")
+            .UseNpgsql("Host=localhost;Port=5432;Database=gerenciador_projetos;Username=postgres;Password=postgres")
             .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
 
         return new ApplicationDbContext(optionsBuilder.Options);
