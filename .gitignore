@@ -22,9 +22,6 @@ obj/
 *.snupkg
 .nuget/
 
-# Entity Framework
-Migrations/
-
 # Logs
 *.log
 logs/
