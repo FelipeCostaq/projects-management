@@ -4,6 +4,13 @@ using Microsoft.OpenApi.Models;
 using gerenciador_projetos.Data;
 using gerenciador_projetos.Services;
 using gerenciador_projetos;
+using DotNetEnv;
+
+var envPath = Path.Combine(Directory.GetCurrentDirectory(), ".env");
+if (File.Exists(envPath))
+{
+    Env.Load(envPath);
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,7 +55,9 @@ builder.Services.AddSwaggerGen(c =>
 // Database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options
-        .UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"))
+        .UseNpgsql(
+            builder.Configuration.GetConnectionString("DefaultConnection"),
+            npgsqlOptions => npgsqlOptions.EnableRetryOnFailure())
         .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)));
 
 builder.Services.AddDataProtection();
@@ -67,7 +76,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173") // Vite dev server
+            .WithOrigins("https://gerenciador-agendas.vercel.app/") 
             .AllowAnyMethod()
             .AllowAnyHeader()
             .AllowCredentials();
@@ -100,9 +109,10 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
     await db.Database.MigrateAsync();
 
-    // Seed users and roles
+    // Seed users and roles after the schema is ready.
     await SeedData.InitializeAsync(scope.ServiceProvider);
 }
 
