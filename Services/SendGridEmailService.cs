@@ -14,7 +14,10 @@ namespace gerenciador_projetos.Services
 
         public SendGridEmailService(IConfiguration configuration)
         {
-            DotNetEnv.Env.Load();
+            if (File.Exists(".env"))
+            {
+                DotNetEnv.Env.Load();
+            }
 
             var apiKey = Environment.GetEnvironmentVariable("SENDGRID_API_KEY")?.Trim();
 
