@@ -76,7 +76,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy =>
     {
         policy
-            .WithOrigins("https://gerenciador-agendas.vercel.app/") 
+            .WithOrigins("https://gerenciador-agendas.vercel.app") 
             .AllowAnyMethod()
             .AllowAnyHeader()
             .AllowCredentials();
