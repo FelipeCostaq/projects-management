@@ -21,6 +21,7 @@ API RESTful desenvolvida em ASP.NET Core para gerenciamento de projetos, control
 2. Crie ou modifique o arquivo `.env` na raiz do projeto contendo a sua chave da API do SendGrid:
 ```env
 SENDGRID_API_KEY=sua_chave_sendgrid_aqui
+ADMIN_USER_PASSWORD=senha
 ```
 3. As configurações gerais de conexão com o banco de dados e remetente de e-mail podem ser ajustadas no arquivo `appsettings.json`.
 
