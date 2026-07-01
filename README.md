@@ -6,7 +6,7 @@ API RESTful desenvolvida em ASP.NET Core para gerenciamento de projetos, control
 ## Tecnologias Utilizadas
 - .NET 10 / ASP.NET Core Web API
 - Entity Framework Core
-- SQLite (Para desenvolvimento)
+- PostgreSQL / Supabase
 - ASP.NET Core Identity (Autenticação via Cookies)
 - SendGrid API (Serviço de envio de e-mails)
 - Swagger / OpenAPI 
@@ -14,6 +14,7 @@ API RESTful desenvolvida em ASP.NET Core para gerenciamento de projetos, control
 ## Pré-requisitos
 - .NET 10 SDK instalado na máquina.
 - Chave de API válida do SendGrid para envio de e-mails.
+- Uma instância PostgreSQL no Supabase para o ambiente publicado.
 
 ## Configuração do Ambiente
 
@@ -22,8 +23,9 @@ API RESTful desenvolvida em ASP.NET Core para gerenciamento de projetos, control
 ```env
 SENDGRID_API_KEY=sua_chave_sendgrid_aqui
 ADMIN_USER_PASSWORD=senha
+ConnectionStrings__DefaultConnection=Host=aws-1-us-east-2.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.rmybgvnwmenniznbtbes;Password=[YOUR_PASS];SSL Mode=Require;Trust Server Certificate=true
 ```
-3. As configurações gerais de conexão com o banco de dados e remetente de e-mail podem ser ajustadas no arquivo `appsettings.json`.
+3. Se quiser rodar localmente sem usar o Supabase, ajuste `ConnectionStrings__DefaultConnection` para um PostgreSQL local no arquivo `appsettings.json` ou como variável de ambiente.
 
 ## Como Iniciar a Aplicação
 
@@ -37,7 +39,13 @@ dotnet restore
 dotnet run
 ```
 
-Observação: Na inicialização da aplicação, as migrações do banco de dados SQLite (`GerenciadorProjetos.db`) são aplicadas automaticamente, e o povoamento inicial (seed) de papéis e usuário administrador é realizado.
+Observação: Na inicialização da aplicação, as migrações do banco PostgreSQL são aplicadas automaticamente, e o povoamento inicial (seed) de papéis e usuário administrador é realizado.
+
+### Publicação no Render
+
+O `Dockerfile` da API está pronto para o Render. Configure no serviço as variáveis `SENDGRID_API_KEY`, `ADMIN_USER_PASSWORD` e `ConnectionStrings__DefaultConnection` com a string do Supabase.
+
+Se o seu ambiente não alcançar o endpoint direto do Supabase, use a string do **Shared Pooler (Supavisor)** em modo session, que o painel do Supabase mostra em `Connect`.
 
 ### Acesso Inicial (Seed Data)
 Ao iniciar pela primeira vez, o sistema cria automaticamente o usuário administrador com os seguintes dados:
