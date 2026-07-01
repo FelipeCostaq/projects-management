@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using gerenciador_projetos.Models;
+using DotNetEnv;
 
 namespace gerenciador_projetos.Data;
 
@@ -7,6 +8,10 @@ public static class SeedData
 {
     public static async Task InitializeAsync(IServiceProvider serviceProvider)
     {
+        DotNetEnv.Env.Load();
+
+        var password = Environment.GetEnvironmentVariable("ADMIN_USER_PASSWORD")?.Trim();
+
         var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
         var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
@@ -25,7 +30,7 @@ public static class SeedData
         // Seed users
         var users = new[]
         {
-            new { Email = "felipe.siqueira@timeware.com.br", Password = "Admin@123", Role = "Admin" },
+            new { Email = "felipe.siqueira@timeware.com.br", Password = password, Role = "Admin" },
         };
 
         foreach (var userData in users)
