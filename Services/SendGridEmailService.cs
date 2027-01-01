@@ -24,8 +24,8 @@ namespace gerenciador_projetos.Services
             }
 
             _client = new SendGridClient(apiKey);
-            _fromEmail = "felipe.siqueira@timeware.com.br";
-            _fromName = "TIMEWARE - GESTÃO DE AGENDAS";
+            _fromEmail = "";
+            _fromName = "";
         }
 
         public async Task<bool> SendEmailAsync(string to, string toName, string subject, string plainTextContent, string htmlContent)
