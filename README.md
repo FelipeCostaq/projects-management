@@ -41,7 +41,7 @@ Observação: Na inicialização da aplicação, as migrações do banco de dado
 
 ### Acesso Inicial (Seed Data)
 Ao iniciar pela primeira vez, o sistema cria automaticamente o usuário administrador com os seguintes dados:
-- **E-mail:** `felipe.siqueira@timeware.com.br`
+- **E-mail:** `felipe.siqueira@gmail.com.br`
 - **Senha:** `Admin@123`
 - **Perfil:** `Admin`
 
