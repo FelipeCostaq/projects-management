@@ -30,7 +30,7 @@ public static class SeedData
         // Seed users
         var users = new[]
         {
-            new { Email = "felipe.siqueira@timeware.com.br", Password = password, Role = "Admin" },
+            new { Email = "felipe.siqueira@gmail.com", Password = password, Role = "Admin" },
         };
 
         foreach (var userData in users)
