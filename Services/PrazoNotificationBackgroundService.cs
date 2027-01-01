@@ -209,7 +209,7 @@ public class PrazoNotificationBackgroundService : BackgroundService
             </div>")}
         </div>
         <div class='footer'>
-            Este é um e-mail automático gerado pelo sistema de Gestão de Agendas TIMEWARE.
+            Este é um e-mail automático gerado pelo sistema de Gestão de Agendas.
         </div>
     </div>
 </body>
